@@ -37,7 +37,7 @@ jobs:
               elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm python >/dev/null
               fi
             fi
-            VDPM_NONINTERACTIVE=1 vdpm install curl-mbedtls
+            VDPM_NONINTERACTIVE=1 vdpm install curl-mbedtls > vdpm.log 2>&1 || echo "vdpm install failed"
             make' 2>&1 | tee build.log
           sha256sum VitaWave.vpk | tee VitaWave.vpk.sha256
           ls -l VitaWave.vpk
@@ -45,7 +45,7 @@ jobs:
       - name: Report the build error
         if: failure()
         run: |
-          msg=$(tail -n 30 build.log 2>/dev/null | sed ':a;N;$!ba;s/\n/%0A/g' | head -c 3000)
+          msg=$({ echo '=== vdpm ==='; tail -n 12 vdpm.log 2>/dev/null; echo '=== build ==='; tail -n 12 build.log 2>/dev/null; } | sed ':a;N;$!ba;s/\n/%0A/g' | head -c 3000)
           echo "::error title=Build failed::${msg:-no build log}"
           exit 1
 
