@@ -20,16 +20,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Build with VitaSDK
         run: |
+          set -o pipefail
           docker run --rm -v "$PWD:/workspace" -w /workspace vitasdk/vitasdk:2026.08 \
-            sh -c 'apk add --no-cache python3 >/dev/null && make'
-          sha256sum VitaWave.vpk > VitaWave.vpk.sha256
+            sh -c 'apk add --no-cache python3 >/dev/null && make' 2>&1 | tee build.log
+          sha256sum VitaWave.vpk | tee VitaWave.vpk.sha256
+          ls -l VitaWave.vpk
+
+      - name: Report the build error
+        if: failure()
+        run: |
+          msg=$(tail -n 30 build.log 2>/dev/null | sed ':a;N;$!ba;s/\n/%0A/g' | head -c 3000)
+          echo "::error title=Build failed::${msg:-no build log}"
+          exit 1
 
       - name: Attach to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          gh release upload "${{ inputs.tag || github.ref_name }}" \
-            VitaWave.vpk VitaWave.vpk.sha256 --clobber
+          set -o pipefail
+          id=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG" | jq -r .id)
+          for f in VitaWave.vpk VitaWave.vpk.sha256; do
+            curl -fsS -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@$f" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$(basename "$f")" \
+              | jq -r '"uploaded " + .name + " (" + (.size|tostring) + " bytes)"'
+          done
