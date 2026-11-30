@@ -53,10 +53,15 @@ CFLAGS   := -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter \
             -ffast-math -fno-math-errno -D_GNU_SOURCE \
             $(INCLUDES)
 
+# Structured curl is linked against mbedTLS by the official VitaSDK packages and
+# against OpenSSL in some prebuilt images, so the backend can be overridden:
+#   make TLS_LIBS="-lssl -lcrypto"
+TLS_LIBS ?= -lmbedtls -lmbedx509 -lmbedcrypto
+
 # Static libraries must come before the Sce*_stub archives.
 LIBDIR   := -L$(VITASDK)/arm-vita-eabi/lib
 LIBS     := -lmpg123 -lFLAC -lvorbisfile -lvorbis -logg \
-            -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lzstd \
+            -lcurl $(TLS_LIBS) -lzstd \
             -lvita2d -ljpeg -lpng -lz \
             -lSceAudio_stub -lSceCtrl_stub -lSceTouch_stub -lSceDisplay_stub \
             -lSceGxm_stub -lSceAppMgr_stub -lSceAppUtil_stub \
