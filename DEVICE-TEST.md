@@ -102,8 +102,8 @@ http: ready (verifying certificates)
 - `http: ready (verification disabled)` on a *first* launch is a finding: the TLS
   fallback fired before you asked for anything.
 - `library: cache loaded (N tracks)` appears on later launches.
-- `library: ux0:/music does not exist` is expected if you have not created the
-  folder yet; create it in §3.
+- With an empty index the app starts a scan by itself and ends the log with the
+  summary line described in §3.
 - On a fatal start you will see `fatal: <message>` and `sceAudioOutOpenPort failed:
   0x........` — record the hex code.
 
@@ -139,18 +139,26 @@ a finding.
 
 ---
 
-## 3. First scan
+## 3. First scan (whole console, with count verification)
 
-Prepare `ux0:/music` with a **small** folder first (5–10 files, one subfolder) so a
-scan bug is cheap to reproduce.
+This build scans every storage device, not one folder: `ux0:`, `uma0:`, `imc0:`,
+`xmc0:`. It prunes system folders (`app`, `appmeta`, `sys`, `priv`, `kd`,
+`registry`, `license`, `tmp`, `update`, `bgdl`, `sce_sys`, `cache`, `SAVEDATA`,
+`GAME`, `ISO`, `WEBKIT`), ignores hidden entries (names starting with `.`), and
+stops descending more than nine folder levels below each root.
+
+Start with a **small** folder (5–10 files, one subfolder) so a scan bug is cheap to
+reproduce; repeat with the real card once that passes.
 
 **Steps**
 
-1. Create `ux0:/music` and copy the files in.
-2. In Settings, select **Rescan music folder** and press Cross.
-3. Watch the progress line; press Down and navigate the rest of the UI while it runs.
-4. Open Settings again mid-scan and look at the **Library** row.
-5. Let it finish, then check the Library tab.
+1. Copy the files anywhere reachable on `ux0:` (or `ux0:/data/VitaWave/downloads/`).
+2. In VitaShell delete `ux0:/data/VitaWave/library.cache` so the next scan is a full
+   walk, then launch VitaWave.
+3. In Settings, select **Rescan music folder** and press Cross.
+4. Watch the progress line; press Down and navigate the rest of the UI while it runs.
+5. Open Settings again mid-scan and look at the **Library** row.
+6. Let it finish, then check Library, the Home card and the toast.
 
 **Expect**
 
@@ -159,23 +167,92 @@ scan bug is cheap to reproduce.
   not freeze or stutter for seconds at a time.
 - While scanning, the Library row says `Scanning...` instead of track counts (this
   guards against reading the index mid-scan), and Home's library card shows `...`.
-- After finishing: Library lists the tracks, Home shows the real count, and the
-  folder hierarchy inside `ux0:/music` (up to 8 levels) is included.
-- Hidden entries (names starting with `.`) are ignored.
-- `.mp3`, `.flac`, `.wav`, `.ogg` are indexed; `.m4a`, `.aac`, `.opus`, `.wma` are
-  not (expected).
+- The scan ends with the toast `Library ready: N tracks`, and N is the same number
+  in Settings → Library, on Home's library card and on the Library **Songs** chip.
+- `.mp3`, `.mp2`, `.mpga`, `.flac`, `.wav`, `.wave`, `.ogg`, `.oga`, `.aif`,
+  `.aiff` are indexed; `.m4a`, `.aac`, `.opus`, `.wma` are not (expected).
 
-**Log**
+**Log — one `walked` line per device that exists, then one summary line**
 
 ```
-library: scanned N tracks under ux0:/music
+library: walked ux0: (3581 dirs, 2140 tracks so far)
+library: 4102 dirs, 2160 music files, 0 duplicates dropped, 2160 tracks indexed
 ```
 
-N must equal the number of music files you copied. `library: ux0:/music does not
-exist` here means the folder was not created where the app looks — stop and fix
-that before continuing.
+A console that only has `ux0:` prints one `walked` line; a missing device prints
+none. The second line is the one to check, and it is arithmetic:
 
-**Pass:** correct count, progress shown, UI responsive during the scan.
+| Field | Meaning |
+| --- | --- |
+| `4102 dirs` | sub-folders actually entered, all devices together (roots and pruned folders are not counted) |
+| `2160 music files` | files with a playable extension the walk saw, duplicates included |
+| `0 duplicates dropped` | paths indexed twice and removed again (compared case-insensitively, so Fat/exFAT case differences count) |
+| `2160 tracks indexed` | final library size, i.e. `library_count()` |
+
+**`music files - duplicates dropped` must equal `tracks indexed`.** If it does not,
+the code says so itself — that line is a real bug, report it:
+
+```
+library: count mismatch (2160 seen - 0 dropped != 2159)
+```
+
+Rule out these before calling a difference a bug:
+
+- `... (scan cap reached)` at the end of the summary line means the walk stopped at
+  its budget of 20,000 folders or 30,000 tracks. The arithmetic still holds, but the
+  library is deliberately short of the card's real total.
+- The same audio at two **different** paths is not a duplicate: a song copied to both
+  `ux0:/music/` and `uma0:/music/` is indexed twice, on purpose.
+- Files inside a pruned or hidden folder, or deeper than nine levels, are not
+  counted. A PC-side count has to apply the same rules.
+
+**Counting the real total on a PC** (card mounted by USB or FTP; run in the mounted
+root, macOS/Linux/Git Bash):
+
+```bash
+find . -type f \( -iname '*.mp3' -o -iname '*.mp2' -o -iname '*.mpga' \
+  -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.wave' -o -iname '*.ogg' \
+  -o -iname '*.oga' -o -iname '*.aif' -o -iname '*.aiff' \) \
+  -not -path '*/app/*' -not -path '*/appmeta/*' -not -path '*/sys/*' \
+  -not -path '*/priv/*' -not -path '*/kd/*' -not -path '*/registry/*' \
+  -not -path '*/license/*' -not -path '*/tmp/*' -not -path '*/update/*' \
+  -not -path '*/bgdl/*' -not -path '*/sce_sys/*' -not -path '*/cache/*' \
+  -not -path '*/SAVEDATA/*' -not -path '*/GAME/*' -not -path '*/ISO/*' \
+  -not -path '*/WEBKIT/*' | wc -l
+```
+
+PowerShell, for the same check on Windows (adjust `X:\`):
+
+```powershell
+(Get-ChildItem X:\ -Recurse -File |
+  Where-Object {
+    $_.Extension -match '^\.(mp3|mp2|mpga|flac|wav|wave|ogg|oga|aif|aiff)$' -and
+    $_.Name -notmatch '^\.' -and
+    $_.FullName -notmatch '\\(app|appmeta|sys|priv|kd|registry|license|tmp|update|bgdl|sce_sys|cache|SAVEDATA|GAME|ISO|WEBKIT)\\' }
+).Count
+```
+
+A PC count higher than `tracks indexed` with no cap line points at a walk bug; a
+lower count usually means the PC did not see what the console did (card not mounted,
+or a folder the pruner skips by name).
+
+**Rescan twice, then relaunch**
+
+Rescan again without touching the card: `tracks indexed` must be **identical**. A
+number that grows per rescan is exactly the duplicate bug this build prevents. Then
+quit, relaunch, and check:
+
+```
+library: cache loaded (2160 tracks)
+```
+
+It must equal the scanned number. `library: cache had N duplicate path(s)` means the
+cache held repeated paths from an older build; they are removed and N is how many
+went, so the loaded count can be lower — that is the fix working, not lost tracks.
+
+**Pass:** `music files - duplicates dropped == tracks indexed`, that number matches
+the PC count when no cap fired, the on-screen counts agree, a second rescan changes
+nothing, and the cached count on relaunch matches.
 
 ---
 
