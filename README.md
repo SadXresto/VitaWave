@@ -147,11 +147,13 @@ make hosttests
 ```
 
 This compiles the platform-independent modules with the host compiler and runs
-106 assertions covering the ring buffer (wrap-around, overflow accounting), text
+135 assertions covering the ring buffer (wrap-around, overflow accounting), text
 helpers (time formatting/parsing, URL encoding, UTF-8 truncation, shuffling),
 ID3v2/ID3v1 parsing including embedded artwork, truncated-tag robustness, and
-the favourites/playlist/history/resume store with a JSON save/load round trip.
-The Vita-only filesystem and logging layers are replaced by POSIX stubs.
+the favourites/playlist/history/resume store with a JSON save/load round trip,
+and a real on-disk scan that checks the library count equals the music-file
+count, that rescanning adds no duplicates, and that the folder budget stops the
+walk. The Vita-only filesystem and logging layers are replaced by POSIX stubs.
 
 ---
 
@@ -162,6 +164,13 @@ See [INSTALL.md](INSTALL.md) for the full walkthrough. In short: copy
 anywhere on the card — `ux0:/music/`, `ux0:/Downloads/`, a folder on `uma0:`, it
 is all found. The first launch scans the console automatically; scanning can be
 started again from Settings or by pressing Cross in an empty Library.
+
+The scan is bounded so a full card always finishes: it visits at most 20,000
+folders and indexes at most 30,000 tracks, and every path is de-duplicated
+(case-insensitively, as FAT/exFAT are) so nothing is listed twice. The log
+records `library: <dirs> dirs, <files> music files, <dupes> duplicates
+dropped, <tracks> tracks indexed`, so the library count can be checked against
+the card.
 
 Application data (settings, playlists, cache, log) lives in
 `ux0:/data/VitaWave/`.
