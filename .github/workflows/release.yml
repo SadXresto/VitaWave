@@ -37,7 +37,7 @@ jobs:
               elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm python >/dev/null
               fi
             fi
-            VDPM_NONINTERACTIVE=1 vdpm install curl-mbedtls > vdpm.log 2>&1 || echo "vdpm install failed"
+            yes | VDPM_NONINTERACTIVE=1 vdpm install curl-mbedtls > vdpm.log 2>&1 || echo "vdpm install failed"
             make' 2>&1 | tee build.log
           sha256sum VitaWave.vpk | tee VitaWave.vpk.sha256
           ls -l VitaWave.vpk
