@@ -1,0 +1,26 @@
+VitaWave - third party notices
+==============================
+
+Roboto (assets/fonts/Roboto-Regular.ttf, Roboto-Medium.ttf)
+    Copyright 2011 Google Inc. Licensed under the Apache License, Version 2.0.
+    http://www.apache.org/licenses/LICENSE-2.0
+
+stb_image.h, stb_truetype.h (third_party/)
+    Copyright (c) 2017 Sean Barrett. Dual licensed: MIT or public domain (Unlicense).
+    https://github.com/nothings/stb
+
+cJSON (third_party/cJSON.c, cJSON.h)
+    Copyright (c) 2009-2017 Dave Gamble and cJSON contributors. MIT License.
+    https://github.com/DaveGamble/cJSON
+
+CA certificates (assets/ca/cacert.pem)
+    Mozilla CA bundle, distributed by curl. See https://curl.se/ca/cacert.pem
+
+libmpg123, libFLAC, libvorbis, libogg (linked from VitaSDK)
+    mpg123: LGPL 2.1. FLAC: BSD-3-Clause. libvorbis/libogg: BSD-3-Clause.
+
+libcurl + mbedTLS (linked from VitaSDK)
+    curl: MIT-like (curl license). mbedTLS: Apache License 2.0.
+
+Sony PS Vita SDK stubs and headers are part of VitaSDK and are not redistributed
+inside this package beyond the compiled binary.
