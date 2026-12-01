@@ -11,7 +11,7 @@ VitaWave.vpk   <- install this with VitaShell
 
 > **Project status.** The application is complete and builds into a real VPK with
 > the VitaSDK cross toolchain (`make`). The parsing, storage and buffering logic
-> is covered by host-side tests (`make hosttests`, 106 checks). The UI, audio
+> is covered by host-side tests (`make hosttests`, 135 checks). The UI, audio
 > output, decoding and networking have **not** been run on physical Vita
 > hardware, because none is available in this build environment. Treat the first
 > launch as a beta test: everything listed as "supported" below is implemented
