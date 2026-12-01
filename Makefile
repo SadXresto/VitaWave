@@ -96,6 +96,9 @@ VPK_ARGS := $(foreach f,$(APP_ASSETS),-a $(f)=$(f)) \
 # ---------------------------------------------------------------------------
 .PHONY: all clean cleanall size hosttests assets livearea help
 
+# `help` is the first rule below, so name the real default explicitly.
+.DEFAULT_GOAL := all
+
 help:
 	@echo "  make            build VitaWave.vpk"
 	@echo "  make hosttests  run the host unit tests"
