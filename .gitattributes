@@ -1,0 +1,8 @@
+# Normalise text to LF in the repository so builds are identical everywhere.
+* text=auto eol=lf
+
+# Binary assets must never be converted or diffed as text.
+*.png binary
+*.ttf binary
+*.pem binary
+*.vpk binary
