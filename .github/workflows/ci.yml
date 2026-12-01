@@ -28,3 +28,10 @@ jobs:
               fi
             fi
             make TLS_LIBS="-lssl -lcrypto"' 2>&1 | tail -n 25
+
+      - name: Keep the built VPK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VitaWave.vpk
+          path: VitaWave.vpk
+          if-no-files-found: error
