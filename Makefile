@@ -13,7 +13,7 @@ APP_VER     := 01.00
 # Toolchain
 # ---------------------------------------------------------------------------
 # Host unit tests do not need the cross toolchain.
-ifeq ($(filter hosttests,$(MAKECMDGOALS)),)
+ifeq ($(filter hosttests help,$(MAKECMDGOALS)),)
   ifeq ($(strip $(VITASDK)),)
     $(error VITASDK is not set. Install VitaSDK and export VITASDK (see README.md))
   endif
@@ -94,7 +94,15 @@ VPK_ARGS := $(foreach f,$(APP_ASSETS),-a $(f)=$(f)) \
 # ---------------------------------------------------------------------------
 # Rules
 # ---------------------------------------------------------------------------
-.PHONY: all clean cleanall size hosttests assets livearea
+.PHONY: all clean cleanall size hosttests assets livearea help
+
+help:
+	@echo "  make            build VitaWave.vpk"
+	@echo "  make hosttests  run the host unit tests"
+	@echo "  make livearea   regenerate the LiveArea artwork (needs Pillow)"
+	@echo "  make size       print ELF section sizes"
+	@echo "  make clean      remove build/ and VitaWave.vpk"
+	@echo "  make cleanall   also remove host test binaries"
 
 all: $(TARGET_VPK)
 
