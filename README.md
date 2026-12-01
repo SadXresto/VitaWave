@@ -1,5 +1,7 @@
 # VitaWave
 
+[![CI](https://github.com/SadXresto/VitaWave/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SadXresto/VitaWave/actions/workflows/ci.yml)
+
 A native music player for the PlayStation Vita (PCH-1000 / OLED, 960×544), built
 with VitaSDK in C. It plays the music already on your memory card, streams legal
 internet radio and independent music, and wraps both in a black/electric-blue
