@@ -163,7 +163,10 @@ walk. The Vita-only filesystem and logging layers are replaced by POSIX stubs.
 
 ## 4. Installing
 
-See [INSTALL.md](INSTALL.md) for the full walkthrough. In short: copy
+Prebuilt VPKs for tagged versions are attached to the
+[releases page](https://github.com/SadXresto/VitaWave/releases), each with a
+`VitaWave.vpk.sha256` checksum (`sha256sum -c VitaWave.vpk.sha256`). See
+[INSTALL.md](INSTALL.md) for the full walkthrough. In short: copy
 `VitaWave.vpk` to the console with VitaShell, install it, and put your music
 anywhere on the card — `ux0:/music/`, `ux0:/Downloads/`, a folder on `uma0:`, it
 is all found. The first launch scans the console automatically; scanning can be
