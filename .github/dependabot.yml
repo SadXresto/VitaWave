@@ -1,0 +1,10 @@
+version: 2
+
+updates:
+  # Keep the workflow actions current; the VitaSDK image is pinned on purpose.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
