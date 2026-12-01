@@ -116,6 +116,10 @@ VDPM_NONINTERACTIVE=1 vdpm libvita2d mpg123 flac libogg libvorbis curl zlib libp
 `curl` must be the mbedTLS build (the default in vdpm) so HTTPS works without
 OpenSSL.
 
+If the curl package you have is the OpenSSL build (some prebuilt images ship
+that instead), link it with `make TLS_LIBS="-lssl -lcrypto"`; the default links
+the mbedTLS libraries.
+
 ### Build
 
 ```sh
